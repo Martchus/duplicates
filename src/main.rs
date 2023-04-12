@@ -12,21 +12,24 @@ struct Cli {
     min_occurrences: u32,
 }
 
+fn handle_next_line(found: &mut HashMap<String, u32>, line: String, args: &Cli) {
+    // not using "let mut count = found.try_insert(line.clone(), 0).unwrap();" as it needed #![feature(map_try_insert)]
+    if let Some(count) = found.get_mut(&line) {
+        *count += 1;
+        if *count == args.min_occurrences {
+            println!("{}", line);
+        }
+    } else {
+        found.insert(line.clone(), 1);
+    }
+}
+
 fn main() {
     let args = Cli::parse();
 
     let stdin = io::stdin();
     let mut found = HashMap::new();
     for line in stdin.lock().lines() {
-        let line = line.unwrap();
-        // not using "let mut count = found.try_insert(line.clone(), 0).unwrap();" as it needed #![feature(map_try_insert)]
-        if let Some(count) = found.get_mut(&line) {
-            *count += 1;
-            if *count == args.min_occurrences {
-                println!("{}", line);
-            }
-        } else {
-            found.insert(line.clone(), 1);
-        }
+        handle_next_line(&mut found, line.unwrap(), &args);
     }
 }
